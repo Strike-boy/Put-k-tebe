@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Твой путь</title>
+
+<!-- Шрифты: Fredoka — тёплый округлый для заголовков, Caveat — рукописный для личных фраз, Nunito — для основного текста -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ===================== ТОКЕНЫ ДИЗАЙНА ===================== */
+  :root{
+    --cream:#FFF8F3;
+    --peach:#FFE3D0;
+    --peach-deep:#FFC9A8;
+    --pink:#FFD3DE;
+    --pink-deep:#FF8FA8;
+    --rose:#E88CA6;
+    --gold:#E8AD7C;
+    --text-deep:#6B4650;
+    --text-soft:#9B7A83;
+    --white:#FFFFFF;
+    --shadow: 251, 168, 178;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:'Nunito', sans-serif;
+    background:
+      radial-gradient(circle at 15% 8%, var(--peach) 0%, transparent 45%),
+      radial-gradient(circle at 85% 20%, var(--pink) 0%, transparent 40%),
+      radial-gradient(circle at 20% 80%, var(--peach-deep) 0%, transparent 35%),
+      var(--cream);
+    color:var(--text-deep);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* мягкие плавающие пятна-декор на фоне */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:0.35;
+    z-index:0;
+    pointer-events:none;
+    animation: float 14s ease-in-out infinite;
+  }
+  .blob1{ width:280px; height:280px; background:var(--pink-deep); top:5%; left:-80px; animation-delay:0s; }
+  .blob2{ width:220px; height:220px; background:var(--gold); bottom:10%; right:-60px; animation-delay:3s; }
+  .blob3{ width:180px; height:180px; background:var(--peach-deep); top:45%; left:70%; animation-delay:6s; }
+
+  @keyframes float{
+    0%,100%{ transform:translateY(0) scale(1); }
+    50%{ transform:translateY(-30px) scale(1.08); }
+  }
+
+  a{ color:inherit; }
+
+  :focus-visible{
+    outline:3px solid var(--pink-deep);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+
+  /* ===================== ШАПКА ===================== */
+  .intro{
+    position:relative;
+    z-index:1;
+    min-height:92vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:32px 20px;
+  }
+  .intro .eyebrow{
+    font-family:'Fredoka', sans-serif;
+    font-size:14px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--rose);
+    margin-bottom:18px;
+  }
+  .intro h1{
+    font-family:'Caveat', cursive;
+    font-weight:700;
+    font-size:clamp(48px, 12vw, 84px);
+    color:var(--text-deep);
+    line-height:1.05;
+  }
+  .intro p{
+    max-width:420px;
+    margin-top:18px;
+    font-size:17px;
+    color:var(--text-soft);
+    line-height:1.6;
+  }
+  .scroll-hint{
+    margin-top:48px;
+    font-family:'Fredoka', sans-serif;
+    font-size:13px;
+    color:var(--rose);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    animation: bob 2s ease-in-out infinite;
+  }
+  .scroll-hint svg{ width:20px; height:20px; }
+  @keyframes bob{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(10px); }
+  }
+
+  /* ===================== ТРОПА / КАРТА ГЕРОЯ ===================== */
+  .path-wrap{
+    position:relative;
+    z-index:1;
+    max-width:720px;
+    margin:0 auto;
+    padding:20px 24px 140px;
+  }
+
+  /* пунктирная тропинка по центру (по левому краю на мобильном) */
+  .path-wrap::before{
+    content:"";
+    position:absolute;
+    top:0;
+    bottom:80px;
+    left:36px;
+    width:3px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--pink-deep) 0px, var(--pink-deep) 10px,
+      transparent 10px, transparent 20px
+    );
+    opacity:0.55;
+  }
+
+  .block{
+    position:relative;
+    padding-left:78px;
+    margin-bottom:90px;
+    opacity:0;
+    transform:translateY(36px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .block.visible{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .block:last-of-type{ margin-bottom:0; }
+
+  /* метка-веха на тропе — маленький след/флажок с номером этапа пути */
+  .waypoint{
+    position:absolute;
+    left:16px;
+    top:6px;
+    width:42px;
+    height:42px;
+    border-radius:50% 50% 50% 6px;
+    background: linear-gradient(135deg, var(--pink-deep), var(--rose));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: 0 6px 16px rgba(var(--shadow), 0.45);
+    transform:rotate(-45deg);
+  }
+  .waypoint span{
+    transform:rotate(45deg);
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    color:#fff;
+    font-size:16px;
+  }
+
+  .card{
+    background:var(--white);
+    border-radius:28px;
+    padding:26px;
+    box-shadow: 0 14px 34px rgba(var(--shadow), 0.22);
+    border:1px solid rgba(255,255,255,0.6);
+  }
+
+  .card .text{
+    font-size:17px;
+    line-height:1.65;
+    color:var(--text-deep);
+  }
+
+  /* рамка под фото — с изящным запасным видом, если фото ещё не вставлено */
+  .photo-frame{
+    position:relative;
+    width:100%;
+    aspect-ratio: 4/3;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:18px;
+    background: linear-gradient(135deg, var(--peach), var(--pink));
+  }
+  .photo-frame img{
+    position:relative;
+    z-index:1;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .photo-fallback{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    color:var(--rose);
+    font-family:'Fredoka', sans-serif;
+    font-size:13px;
+    text-align:center;
+    padding:16px;
+  }
+  .photo-fallback svg{ width:34px; height:34px; opacity:0.7; }
+
+  /* ===================== БЛОК-КВЕСТ ===================== */
+  .quest-card h3{
+    font-family:'Fredoka', sans-serif;
+    font-size:20px;
+    font-weight:600;
+    line-height:1.4;
+    margin-bottom:8px;
+  }
+  .quest-card .hint{
+    font-size:14px;
+    color:var(--text-soft);
+    font-style:italic;
+    margin-bottom:20px;
+  }
+  .quest-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  #questInput{
+    flex:1;
+    min-width:120px;
+    font-family:'Fredoka', sans-serif;
+    font-size:22px;
+    letter-spacing:6px;
+    text-align:center;
+    padding:14px 10px;
+    border-radius:16px;
+    border:2px solid var(--pink);
+    background:var(--cream);
+    color:var(--text-deep);
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+  #questInput:focus{ border-color:var(--pink-deep); }
+  #questInput.shake{ animation: shake 0.45s ease; border-color:var(--rose); }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-8px); }
+    40%{ transform:translateX(8px); }
+    60%{ transform:translateX(-6px); }
+    80%{ transform:translateX(6px); }
+  }
+
+  .quest-btn{
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    color:#fff;
+    background: linear-gradient(135deg, var(--pink-deep), var(--rose));
+    border:none;
+    border-radius:16px;
+    padding:14px 24px;
+    cursor:pointer;
+    box-shadow: 0 8px 20px rgba(var(--shadow), 0.4);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .quest-btn:hover{ transform:translateY(-2px); box-shadow: 0 12px 24px rgba(var(--shadow), 0.5); }
+  .quest-btn:active{ transform:translateY(0); }
+
+  .quest-feedback{
+    margin-top:16px;
+    font-size:15px;
+    min-height:22px;
+    font-weight:700;
+  }
+  .quest-feedback.wrong{ color:var(--rose); }
+  .quest-feedback.right{ color:#4CAF7D; }
+
+  .reward-player{
+    margin-top:20px;
+    border-radius:16px;
+    overflow:hidden;
+    display:none;
+  }
+  .reward-player.show{ display:block; }
+  .reward-player iframe{ width:100%; aspect-ratio:16/9; border:0; display:block; }
+
+  /* ===================== ПЛЕЕР-КАРТОЧКА (БЛОК 4) ===================== */
+  .player-card .text{ margin-bottom:20px; }
+  .player-box{
+    border-radius:18px;
+    overflow:hidden;
+    background:var(--cream);
+    border:1px solid var(--peach-deep);
+  }
+  .player-box iframe{ width:100%; aspect-ratio:16/9; border:0; display:block; }
+  .player-caption{
+    margin-top:16px;
+    font-family:'Caveat', cursive;
+    font-size:22px;
+    color:var(--rose);
+    text-align:center;
+  }
+
+  /* ===================== ФИНАЛЬНЫЙ ВАЙПОЙНТ ===================== */
+  .block.final .waypoint{
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+  }
+
+  /* ===================== СЕКРЕТНАЯ КНОПКА ===================== */
+  .secret-btn{
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    z-index:20;
+    font-family:'Fredoka', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    color:#fff;
+    background: linear-gradient(135deg, var(--rose), var(--pink-deep));
+    border:none;
+    border-radius:50px;
+    padding:14px 20px;
+    max-width:150px;
+    line-height:1.3;
+    cursor:pointer;
+    box-shadow: 0 10px 26px rgba(var(--shadow), 0.5);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ box-shadow: 0 10px 26px rgba(var(--shadow), 0.5); }
+    50%{ box-shadow: 0 10px 32px rgba(var(--shadow), 0.75); }
+  }
+
+  /* ===================== МОДАЛЬНОЕ ОКНО ===================== */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    background:rgba(107, 70, 80, 0.55);
+    backdrop-filter: blur(4px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.3s ease;
+  }
+  .modal-overlay.open{ opacity:1; pointer-events:auto; }
+
+  .modal{
+    background:var(--white);
+    border-radius:26px;
+    padding:26px;
+    max-width:420px;
+    width:100%;
+    text-align:center;
+    transform:scale(0.9);
+    transition: transform 0.3s ease;
+    position:relative;
+  }
+  .modal-overlay.open .modal{ transform:scale(1); }
+
+  .modal-close{
+    position:absolute;
+    top:14px;
+    right:14px;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    border:none;
+    background:var(--cream);
+    color:var(--text-deep);
+    font-size:18px;
+    cursor:pointer;
+    line-height:1;
+  }
+
+  .video-placeholder{
+    position:relative;
+    width:100%;
+    aspect-ratio:9/16;
+    max-height:50vh;
+    border-radius:18px;
+    overflow:hidden;
+    background: linear-gradient(135deg, var(--peach), var(--pink));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:10px;
+  }
+  .video-placeholder video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .video-placeholder .play-icon{
+    width:56px;
+    height:56px;
+    color:var(--rose);
+    opacity:0.8;
+  }
+
+  .modal-quote{
+    font-family:'Caveat', cursive;
+    font-size:26px;
+    color:var(--text-deep);
+    margin-top:16px;
+    line-height:1.3;
+  }
+
+  /* ===================== ЭФФЕКТЫ: ФЕЙЕРВЕРК/КОНФЕТТИ ===================== */
+  .fx-container{
+    position:fixed;
+    inset:0;
+    z-index:40;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .confetti-piece{
+    position:absolute;
+    top:-20px;
+    width:9px;
+    height:14px;
+    opacity:0.9;
+    animation-name: confetti-fall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  @keyframes confetti-fall{
+    to{
+      transform: translateY(105vh) rotate(600deg);
+      opacity:0;
+    }
+  }
+  .spark{
+    position:absolute;
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    animation-name: spark-burst;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+    animation-fill-mode: forwards;
+  }
+  @keyframes spark-burst{
+    0%{ transform:translate(0,0) scale(1); opacity:1; }
+    100%{ transform: translate(var(--tx), var(--ty)) scale(0); opacity:0; }
+  }
+
+  /* ===================== АДАПТИВ ===================== */
+  @media (max-width:520px){
+    .path-wrap{ padding:10px 14px 120px; }
+    .path-wrap::before{ left:24px; }
+    .block{ padding-left:60px; margin-bottom:70px; }
+    .waypoint{ width:36px; height:36px; left:8px; }
+    .waypoint span{ font-size:14px; }
+    .card{ padding:20px; border-radius:22px; }
+    .secret-btn{ font-size:12px; padding:12px 16px; max-width:130px; }
+  }
+
+  /* уважаем настройку "меньше движения" */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- ===================== ШАПКА ===================== -->
+<header class="intro">
+  <div class="eyebrow">Твоя карта пути</div>
+  <h1>Каждый шаг — уже победа</h1>
+  <p>Это не просто страница. Это тропинка, которую мы пройдём вместе — со старта и до кафе, где я тебя жду.</p>
+  <div class="scroll-hint">
+    Листай вниз
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</header>
+
+<!-- ===================== ТРОПА С БЛОКАМИ ===================== -->
+<main class="path-wrap">
+
+  <!-- БЛОК 1: СТАРТ -->
+  <section class="block" data-block="1">
+    <div class="waypoint"><span>1</span></div>
+    <div class="card">
+      <div class="photo-frame">
+        <!-- ВСТАВЬ СЮДА СВОЮ ФОТОГРАФИЮ: замени src на путь/ссылку к файлу, например "foto1.jpg" -->
+        <img src="ФОТО_1.jpg" alt="Наше фото — начало переписки" onerror="this.style.display='none'">
+        <div class="photo-fallback">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+          <span>Место для фото №1</span>
+        </div>
+      </div>
+      <p class="text">Было 10.07.2022 — мы начали переписываться. Тогда я ещё не знал, что знакомлюсь с самым упёртым человеком на свете.</p>
+    </div>
+  </section>
+
+  <!-- БЛОК 2: ТОЧКА ВОССТАНОВЛЕНИЯ -->
+  <section class="block" data-block="2">
+    <div class="waypoint"><span>2</span></div>
+    <div class="card">
+      <div class="photo-frame">
+        <!-- ВСТАВЬ СЮДА ВТОРУЮ ФОТОГРАФИЮ -->
+        <img src="ФОТО_2.jpg" alt="Фото — точка восстановления" onerror="this.style.display='none'">
+        <div class="photo-fallback">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+          <span>Место для фото №2</span>
+        </div>
+      </div>
+      <p class="text">Жизнь дала леща, но ты — Моргенштерн в мире рехаба. Ты уже сделала самое сложное — выжила. Остальное просто.</p>
+    </div>
+  </section>
+
+  <!-- БЛОК 3: ИСПЫТАНИЕ-КВЕСТ -->
+  <section class="block" data-block="3">
+    <div class="waypoint"><span>3</span></div>
+    <div class="card quest-card">
+      <h3>Введи дату, которую знаем только я и ты. Моя большая цифровая тайна.</h3>
+      <p class="hint">Подсказка: это мой день рождения (в формате ДДММ)</p>
+      <div class="quest-row">
+        <input type="text" id="questInput" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Введи код из четырёх цифр">
+        <button class="quest-btn" id="questBtn">Проверить</button>
+      </div>
+      <p class="quest-feedback" id="questFeedback"></p>
+
+      <!-- Плеер-награда: появится и начнёт играть при правильном коде. Замени VIDEO_ID_ЗДЕСЬ на ID нужного видео Makhmudjon Muradov (Makhmud) -->
+      <div class="reward-player" id="rewardPlayer">
+        <iframe id="rewardIframe" src="" title="Трек-награда" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 4: САУНДТРЕК -->
+  <section class="block" data-block="4">
+    <div class="waypoint"><span>4</span></div>
+    <div class="card player-card">
+      <p class="text">Когда сил нет — включи это. Я знаю, ты любишь Макана, так что вот твой личный плейлист на сегодня.</p>
+      <div class="player-box">
+        <!-- Замени VIDEO_ID_ПЛЕЙЛИСТ на ID её любимого трека/плейлиста -->
+        <iframe src="https://www.youtube.com/embed/VIDEO_ID_ПЛЕЙЛИСТ" title="Плейлист на сегодня" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+      <p class="player-caption">Сделай 3 шага под этот трек — и ты уже ближе к финалу, чем минуту назад</p>
+    </div>
+  </section>
+
+  <!-- БЛОК 5: ФИНАЛ -->
+  <section class="block final" data-block="5">
+    <div class="waypoint"><span>5</span></div>
+    <div class="card">
+      <div class="photo-frame">
+        <!-- ВСТАВЬ СЮДА ФИНАЛЬНОЕ ФОТО: своё лицо или скрин переписки -->
+        <img src="ФОТО_3.jpg" alt="Финальное фото" onerror="this.style.display='none'">
+        <div class="photo-fallback">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+          <span>Место для фото №3</span>
+        </div>
+      </div>
+      <p class="text">Теперь самое важное. Ты не одна. Я здесь. Я буду ждать столько, сколько нужно. А когда встанешь — мы идём в кафе, и я угощаю.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== СЕКРЕТНАЯ КНОПКА ===================== -->
+<button class="secret-btn" id="secretBtn">Если больно — нажми сюда</button>
+
+<!-- ===================== МОДАЛЬНОЕ ОКНО ===================== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+    <div class="video-placeholder">
+      <!-- ВСТАВЬ СЮДА СВОЁ ВИДЕО: раскомментируй тег video и укажи путь к файлу, либо оставь как заглушку -->
+      <!-- <video src="ТВОЕ_ВИДЕО.mp4" controls autoplay playsinline></video> -->
+      <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+    <p class="modal-quote">Сегодня больно. Завтра будет легче. Ты справишься.</p>
+  </div>
+</div>
+
+<div class="fx-container" id="fxContainer"></div>
+
+<script>
+(function(){
+
+  /* ===== Плавное появление блоков при скролле ===== */
+  const blocks = document.querySelectorAll('.block');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.18 });
+  blocks.forEach(b => observer.observe(b));
+
+  /* ===== Квест с кодом ===== */
+  // ЗАМЕНИ на свой день рождения цифрами в формате ДДММ (например, 15 мая = "1505")
+  const CORRECT_CODE = "1505";
+
+  const questInput = document.getElementById('questInput');
+  const questBtn = document.getElementById('questBtn');
+  const questFeedback = document.getElementById('questFeedback');
+  const rewardPlayer = document.getElementById('rewardPlayer');
+  const rewardIframe = document.getElementById('rewardIframe');
+
+  function checkCode(){
+    const value = questInput.value.trim();
+
+    if (value === CORRECT_CODE){
+      questFeedback.textContent = 'Ты угадала ❤️ Именно этот день изменил всё.';
+      questFeedback.className = 'quest-feedback right';
+      questInput.disabled = true;
+      questBtn.disabled = true;
+
+      launchFireworks();
+
+      // Запускаем трек-награду (замени VIDEO_ID_ЗДЕСЬ на реальный ID видео в HTML-разметке выше)
+      rewardIframe.src = "https://www.youtube.com/embed/VIDEO_ID_ЗДЕСЬ?autoplay=1";
+      rewardPlayer.classList.add('show');
+    } else {
+      questFeedback.textContent = 'Не в этот раз. Подумай ещё немного :)';
+      questFeedback.className = 'quest-feedback wrong';
+      questInput.classList.remove('shake');
+      // перезапуск анимации тряски
+      void questInput.offsetWidth;
+      questInput.classList.add('shake');
+    }
+  }
+
+  questBtn.addEventListener('click', checkCode);
+  questInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkCode();
+  });
+
+  /* ===== Фейерверк + конфетти на чистом JS/CSS ===== */
+  const fxContainer = document.getElementById('fxContainer');
+  const palette = ['#FF8FA8', '#FFC9A8', '#E8AD7C', '#FFD3DE', '#E88CA6', '#ffffff'];
+
+  function launchFireworks(){
+    // конфетти, падающее сверху
+    for (let i = 0; i < 60; i++){
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.background = palette[Math.floor(Math.random() * palette.length)];
+      piece.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      piece.style.animationDelay = (Math.random() * 0.6) + 's';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      fxContainer.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }
+
+    // 3-4 залпа фейерверка из случайных точек экрана
+    let burst = 0;
+    const burstInterval = setInterval(() => {
+      spawnBurst();
+      burst++;
+      if (burst >= 4) clearInterval(burstInterval);
+    }, 400);
+  }
+
+  function spawnBurst(){
+    const originX = 15 + Math.random() * 70; // vw
+    const originY = 15 + Math.random() * 40; // vh
+    const sparkCount = 26;
+
+    for (let i = 0; i < sparkCount; i++){
+      const spark = document.createElement('div');
+      spark.className = 'spark';
+      const angle = (Math.PI * 2 * i) / sparkCount;
+      const distance = 60 + Math.random() * 60;
+      const tx = Math.cos(angle) * distance;
+      const ty = Math.sin(angle) * distance;
+
+      spark.style.left = originX + 'vw';
+      spark.style.top = originY + 'vh';
+      spark.style.background = palette[Math.floor(Math.random() * palette.length)];
+      spark.style.setProperty('--tx', tx + 'px');
+      spark.style.setProperty('--ty', ty + 'px');
+      spark.style.animationDuration = (0.8 + Math.random() * 0.4) + 's';
+
+      fxContainer.appendChild(spark);
+      setTimeout(() => spark.remove(), 1300);
+    }
+  }
+
+  /* ===== Секретная кнопка + модалка ===== */
+  const secretBtn = document.getElementById('secretBtn');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalClose = document.getElementById('modalClose');
+
+  function openModal(){
+    modalOverlay.classList.add('open');
+  }
+  function closeModal(){
+    modalOverlay.classList.remove('open');
+  }
+
+  secretBtn.addEventListener('click', openModal);
+  modalClose.addEventListener('click', closeModal);
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+})();
+</script>
+
+</body>
+</html>
